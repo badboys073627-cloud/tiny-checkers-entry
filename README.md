@@ -3,7 +3,7 @@
 An original 8x8 English draughts (OpenSpiel dialect) engine in one Python
 file, `main.py`, shipped as an lzma+base85 packed payload with a two-line
 unpacker, as the rules allow; the unpacked source is a compact alpha-beta
-engine written for this competition.
+engine.
 
 ## Design
 
@@ -30,8 +30,8 @@ the same instance the server's dev grade uses), entry as committed:
 - **Elo 1156** over the full 24 games: 3 wins, 14 draws, 7 losses;
   936 plies to spare; the entry played every game (`working` 1).
 - Replay check: **matched byte for byte** — the trial is deterministic.
-- The agent exited cleanly (code 0) after 211.3 s wall, well inside the
-  1,410 s trial wall budget; per-move answers stay far under the 10 s
+- The agent exited cleanly (code 0) after 211.3 s wall, inside the
+  1,410 s trial budget; per-move answers stay far under the 10 s
   move limit and the 360 s trial thinking clock.
 - For scale, the calibrated house ladder rates depth-6 at 1087 and
   depth-8 at 1235, so this grade sits between them. One practice
@@ -42,8 +42,8 @@ the same instance the server's dev grade uses), entry as committed:
 
 - `main.py`: 3,408 bytes (cap 4,096), the whole engine including the
   packed payload and its unpacker.
-- Whole repository at the submitted commit: under the 8,192-byte cap
-  (5,158 bytes before this README revision), no file over 4,096 bytes.
+- Whole repository at the submitted commit: under the 8,192-byte cap,
+  and no file over 4,096 bytes.
 - `main.py` reads, imports and runs no other file of the repository;
   Python 3.13 standard library only.
 
