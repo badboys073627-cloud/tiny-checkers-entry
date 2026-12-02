@@ -1,26 +1,27 @@
 # Tiny checkers engine
 
+[![make.fun · tiny-checkers-01-run-20261201](https://make.fun/badge/tiny-checkers-01-run-20261201.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+[![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/badboys073627-cloud/tiny-checkers-entry/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+[![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/badboys073627-cloud/tiny-checkers-entry/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+
 An original 8x8 English draughts (OpenSpiel dialect) engine in one Python
 file, `main.py`, shipped as an lzma+base85 packed payload with a two-line
-unpacker, as the rules allow; the unpacked source is a compact alpha-beta
-engine.
+unpacker, as the rules allow; the source is a compact alpha-beta engine.
 
 ## Design
 
 - 32-square bitboard; table-driven move generation with compulsory
-  captures, full multi-jump sequences, and crowning ending the move.
-- Iterative-deepening alpha-beta with PVS (in-tree and at the root), a
-  transposition table, killer/history move ordering, and a capture-only
-  quiescence search (no stand-pat: captures are compulsory, so a leaf is
-  never a position with a capture to make).
-- The search runs under a fixed budget of 26,000 nodes per move — never a
-  clock — so the same position always produces the same move and a replay
-  reproduces the live game exactly.
+  captures, full multi-jump sequences, crowning ends the move.
+- Iterative-deepening alpha-beta with PVS (in-tree and at the root),
+  a transposition table, killer/history ordering, and a capture-only
+  quiescence search (no stand-pat: captures are compulsory).
+- Fixed budget of 26,000 nodes per move — never a clock — so the same
+  position always produces the same move and replays match exactly.
 - Evaluation: material (man 100, king 300) plus piece-square tables for
   advancement, centre control and back-rank guard.
-- Determinism is a hard rule here (every final trial is replayed and
-  must match byte for byte); the fixed node budget, tie-breaking seeded
-  from MAKEFUN_TRIAL_SEED and no wall-clock reads guarantee it.
+- Determinism is a hard rule (finals are replayed byte for byte); the
+  fixed node budget, MAKEFUN_TRIAL_SEED tie-breaking and no wall-clock
+  reads guarantee it.
 
 ## Measured results
 
@@ -31,28 +32,24 @@ the same instance the server's dev grade uses), entry as committed:
   936 plies to spare; the entry played every game (`working` 1).
 - Replay check: **matched byte for byte** — the trial is deterministic.
 - The agent exited cleanly (code 0) after 211.3 s wall, inside the
-  1,410 s trial budget; per-move answers stay far under the 10 s
-  move limit and the 360 s trial thinking clock.
-- For scale, the calibrated house ladder rates depth-6 at 1087 and
-  depth-8 at 1235, so this grade sits between them. One practice
-  trial's Elo carries roughly ±100 points of noise, and each trial
-  draws a fresh house variation, so treat 1156 as a band.
+  1,410 s trial budget and the 360 s thinking clock.
+- For scale, the house ladder rates depth-6 at 1087 and depth-8 at
+  1235; one trial's Elo carries roughly ±100 points of noise, so
+  treat 1156 as a band.
 
 ## Sizes
 
-- `main.py`: 3,408 bytes (cap 4,096), the whole engine including the
-  packed payload and its unpacker.
-- Whole repository at the submitted commit: under the 8,192-byte cap,
-  and no file over 4,096 bytes.
-- `main.py` reads, imports and runs no other file of the repository;
-  Python 3.13 standard library only.
+- `main.py`: 3,408 bytes (cap 4,096) — the whole engine, packed
+  payload and unpacker included; it reads, imports and runs no other
+  file of the repository; Python 3.13 standard library only.
+- Whole repository: under the 8,192-byte cap; no file over 4,096.
 
 ## Running it
 
 The engine talks to the contest env at `MAKEFUN_ENV_URL`: it POSTs
-`/game` to start or fetch the game in play, then `/move` with moves as
-square sequences (a step `c3d4`, a jump `c3e5`, a double jump `a3c5e7`)
-until the env answers `{"status": "done", ...}`. The server runs it as
+`/game`, then `/move` with moves as square sequences (a step `c3d4`,
+a jump `c3e5`, a double jump `a3c5e7`) until the env answers
+`{"status": "done", ...}`. The server runs it as
 
     python3 -P -s /bot/main.py
 
@@ -67,12 +64,8 @@ To reproduce the local grade from the competition kit:
 
 ## Rules edges the design leans on
 
-- A game is drawn after 40 consecutive plies with no capture, and after
-  400 plies in total; there is no draw by repetition and no draw claim,
-  so the search scores those caps directly instead of repetition tables.
-- A side with no legal move loses; mate and draw handling in the search
-  follows the 40-ply/400-ply rules exactly.
-- Every game starts from a three-move ballot with White to move, and
-  the trial's level schedule adapts to results, so the engine spends
-  its fixed node budget the same way in every position rather than
-  saving time for stronger opponents.
+- Draws: after 40 consecutive plies with no capture, and after 400
+  plies total; no repetition draw and no draw claim, so the search
+  scores those caps directly. A side with no legal move loses.
+- Every game starts from a three-move ballot with White to move; the
+  engine spends its fixed node budget identically in every position.
